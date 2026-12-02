@@ -25,7 +25,11 @@ class UserPostCard extends StatelessWidget {
 
   /// فتح صفحة صاحب الخاطرة — لو كانت خاطرتي فبروفايلي الشخصي
   void _openAuthor(BuildContext context) {
-    if (post.userId == null) return; // شخصية افتراضية بلا بروفايل
+    if (post.userId == null) {
+      // شخصية افتراضية — لها صفحتها الخاصة
+      if (post.personaId != null) context.push('/persona/${post.personaId}');
+      return;
+    }
     if (_isMine) {
       context.go('/profile');
     } else {

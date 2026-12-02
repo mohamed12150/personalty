@@ -14,6 +14,7 @@ import 'providers/test_provider.dart';
 import 'providers/economy_provider.dart';
 import 'providers/posts_provider.dart';
 import 'providers/notifications_provider.dart';
+import 'providers/follow_provider.dart';
 import 'providers/puzzle_provider.dart';
 import 'providers/theme_provider.dart';
 import 'core/supabase_client.dart';
@@ -40,6 +41,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => PostsProvider()),
         ChangeNotifierProvider(create: (_) => PuzzleProvider()),
         ChangeNotifierProvider(create: (_) => NotificationsProvider()),
+        ChangeNotifierProvider(create: (_) => FollowProvider()),
       ],
       child: const ShakhsiyatiApp(),
     ),
@@ -130,17 +132,21 @@ class _ShakhsiyatiAppState extends State<ShakhsiyatiApp> {
         final profileProvider = context.read<ProfileProvider>();
         if (authUser != null) {
           if (profileProvider.profile == null && !profileProvider.isLoading) {
+            final follows = context.read<FollowProvider>();
             Future.microtask(() {
               profileProvider.fetchProfile(authUser.id);
+              follows.load(force: true);
               // ربط الجهاز بالحساب — الإشعارات الخارجية تستهدفه مباشرة
               PushService.login(authUser.id);
             });
           }
         } else if (profileProvider.profile != null) {
           final notifications = context.read<NotificationsProvider>();
+          final follows = context.read<FollowProvider>();
           Future.microtask(() {
             profileProvider.clearProfile();
             notifications.clear();
+            follows.clear();
             PushService.logout();
           });
         }

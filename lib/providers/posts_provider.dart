@@ -3,7 +3,7 @@ import '../core/constants.dart';
 import '../core/supabase_client.dart';
 import '../models/post.dart';
 
-enum FeedFilter { all, myType, myGroup }
+enum FeedFilter { all, following, myType, myGroup }
 
 /// نتيجة محاولة نشر خاطرة عبر بوابة الفلترة
 class CreatePostResult {
@@ -52,7 +52,16 @@ class PostsProvider extends ChangeNotifier {
     try {
       var query = SupabaseHelper.client.from('posts').select();
 
-      if (_filter == FeedFilter.myType && myType != null) {
+      if (_filter == FeedFilter.following) {
+        final ors = await _followingFilter();
+        if (ors == null) {
+          // لا يتابع أحداً بعد
+          await _fetchMyLikes();
+          _posts = [];
+          return;
+        }
+        query = query.or(ors);
+      } else if (_filter == FeedFilter.myType && myType != null) {
         query = query.eq('author_personality', myType);
       } else if (_filter == FeedFilter.myGroup && myType != null) {
         query = query.inFilter('author_personality', groupCodes(myType));
@@ -88,6 +97,38 @@ class PostsProvider extends ChangeNotifier {
       _likedIds = (response as List).map((r) => r['post_id'] as int).toSet();
     } catch (e) {
       debugPrint('Error fetching post likes: $e');
+    }
+  }
+
+  /// شرط "من أتابعهم" لاستعلام الخواطر — null لو لا يتابع أحداً
+  Future<String?> _followingFilter() async {
+    final user = SupabaseHelper.client.auth.currentUser;
+    if (user == null) return null;
+    final res = await SupabaseHelper.client
+        .from('follows')
+        .select('followee_id')
+        .eq('follower_id', user.id);
+    final users =
+        (res as List).map((r) => r['followee_id'] as String).toList();
+    return users.isEmpty ? null : 'user_id.in.(${users.join(',')})';
+  }
+
+  /// جلب خواطر شخصية افتراضية (لصفحة الشخصية)
+  Future<List<Post>> fetchPersonaPosts(int personaId) async {
+    try {
+      final response = await SupabaseHelper.client
+          .from('posts')
+          .select()
+          .eq('persona_id', personaId)
+          .order('created_at', ascending: false)
+          .limit(30);
+      return (response as List)
+          .map((json) =>
+              Post.fromJson(json, isLiked: _likedIds.contains(json['id'])))
+          .toList();
+    } catch (e) {
+      debugPrint('Error fetching persona posts: $e');
+      return [];
     }
   }
 

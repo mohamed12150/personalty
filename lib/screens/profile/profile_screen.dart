@@ -313,6 +313,14 @@ class _IdentityBlock extends StatelessWidget {
                       ),
                     ),
                   ),
+                if (profile != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    '${arabicDigits(profile!.followersCount)} متابِع  ·  '
+                    'يتابع ${arabicDigits(profile!.followingCount)}',
+                    style: AppType.ui(size: 11.5, color: AppColors.inkMuted),
+                  ),
+                ],
               ],
             ),
           ),

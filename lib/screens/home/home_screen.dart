@@ -8,6 +8,7 @@ import '../../providers/notifications_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../providers/test_provider.dart';
 import '../../widgets/announcement_dialog.dart';
+import '../../widgets/daily_box.dart';
 import '../../widgets/editorial.dart';
 import '../../widgets/post_card.dart';
 
@@ -84,6 +85,8 @@ class _HomeScreenState extends State<HomeScreen> {
               else
                 _LeadIdentity(code: personality, accent: accent),
               const SizedBox(height: 14),
+              const DailyBoxBlock(),
+              const SizedBox(height: 10),
               const _PuzzleBlock(),
               const SizedBox(height: 28),
               SectionHead(

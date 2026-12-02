@@ -7,9 +7,11 @@ import '../../core/theme.dart';
 import '../../models/post.dart';
 import '../../models/profile.dart';
 import '../../providers/economy_provider.dart';
+import '../../providers/follow_provider.dart';
 import '../../providers/posts_provider.dart';
 import '../../widgets/avatar_view.dart';
 import '../../widgets/editorial.dart';
+import '../../widgets/follow_widgets.dart';
 import '../../widgets/user_post_card.dart';
 
 /// البروفايل العام لأي مستخدم في المجتمع
@@ -27,6 +29,9 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
   List<Post> _posts = [];
   bool _loading = true;
 
+  /// حالة المتابعة لحظة جلب العدّاد — لضبط الرقم محلياً بعد الضغط
+  bool _initiallyFollowing = false;
+
   @override
   void initState() {
     super.initState();
@@ -40,9 +45,29 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
     });
   }
 
+  Future<void> _toggleFollow() async {
+    final ok =
+        await context.read<FollowProvider>().toggleUser(widget.userId);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('سجّل الدخول لتتابع من يشبهونك'),
+          action: SnackBarAction(
+            label: 'تسجيل الدخول',
+            textColor: AppColors.paper,
+            onPressed: () => context.push('/auth'),
+          ),
+        ),
+      );
+    }
+  }
+
   Future<void> _load() async {
     context.read<EconomyProvider>().fetchCatalogs();
     final postsProvider = context.read<PostsProvider>();
+    final follows = context.read<FollowProvider>();
+    await follows.load();
+    _initiallyFollowing = follows.followsUser(widget.userId);
     try {
       final profileRes = await SupabaseHelper.client
           .from('profiles')
@@ -95,6 +120,8 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
     }
 
     final economy = context.watch<EconomyProvider>();
+    final following =
+        context.watch<FollowProvider>().followsUser(widget.userId);
     final accent = AppColors.accentForCode(profile.personalityType);
     final nameColor = AppColors.nameColor(profile.nameColor);
     final avatarPath = economy.avatarPath(profile.avatarId);
@@ -173,53 +200,26 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
             ),
             const SizedBox(height: 18),
 
-            // إحصائيات
-            Container(
-              decoration:
-                  BoxDecoration(border: Border.all(color: AppColors.hairline)),
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      children: [
-                        Text(
-                          arabicDigits(_posts.length),
-                          style:
-                              AppType.display(size: 20, weight: FontWeight.w700),
-                        ),
-                        Text('خاطرة',
-                            style: AppType.ui(
-                                size: 10.5, color: AppColors.inkSoft)),
-                      ],
-                    ),
-                  ),
-                  Container(width: 1, height: 30, color: AppColors.hairline),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.eco,
-                                size: 14, color: AppColors.green),
-                            const SizedBox(width: 4),
-                            Text(
-                              arabicDigits(totalSupport),
-                              style: AppType.display(
-                                  size: 20, weight: FontWeight.w700),
-                            ),
-                          ],
-                        ),
-                        Text('دعم مستلَم',
-                            style: AppType.ui(
-                                size: 10.5, color: AppColors.inkSoft)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+            FollowButton(
+              following: following,
+              accent: accent,
+              onTap: _toggleFollow,
             ),
+            const SizedBox(height: 14),
+
+            // إحصائيات
+            StatsStrip(items: [
+              StatItem(_posts.length, 'خاطرة'),
+              StatItem(
+                profile.followersCount +
+                    (following ? 1 : 0) -
+                    (_initiallyFollowing ? 1 : 0),
+                'متابِع',
+              ),
+              StatItem(profile.followingCount, 'يتابع'),
+              StatItem(totalSupport, 'دعم',
+                  icon: Icons.eco, iconColor: AppColors.green),
+            ]),
             const SizedBox(height: 24),
 
             SectionHead(number: '01', title: 'خواطر', accent: accent),

@@ -19,6 +19,15 @@ class Profile {
   final int leaves;
   final bool identitySet; // النوع والعمر يُحددان مرة واحدة
 
+  // المتابعات
+  final int followersCount;
+  final int followingCount;
+
+  // السلسلة اليومية + الصندوق
+  final int dailyStreak;
+  final int bestStreak;
+  final DateTime? lastBoxDate; // تاريخ (UTC) آخر صندوق مفتوح
+
   const Profile({
     required this.id,
     this.username,
@@ -36,6 +45,11 @@ class Profile {
     this.unlockedAvatars = const [],
     this.leaves = 0,
     this.identitySet = false,
+    this.followersCount = 0,
+    this.followingCount = 0,
+    this.dailyStreak = 0,
+    this.bestStreak = 0,
+    this.lastBoxDate,
   });
 
   bool get identityComplete => avatarId != null;
@@ -60,6 +74,13 @@ class Profile {
       unlockedAvatars: List<int>.from(json['unlocked_avatars'] ?? []),
       leaves: json['leaves'] ?? 0,
       identitySet: json['identity_set'] ?? false,
+      followersCount: json['followers_count'] ?? 0,
+      followingCount: json['following_count'] ?? 0,
+      dailyStreak: json['daily_streak'] ?? 0,
+      bestStreak: json['best_streak'] ?? 0,
+      lastBoxDate: json['last_box_date'] != null
+          ? DateTime.parse(json['last_box_date'])
+          : null,
     );
   }
 }

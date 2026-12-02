@@ -14,6 +14,7 @@ import '../screens/community/community_screen.dart';
 import '../screens/community/compose_screen.dart';
 import '../screens/community/post_detail_screen.dart';
 import '../screens/community/public_profile_screen.dart';
+import '../screens/community/persona_profile_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/profile/profile_setup_screen.dart';
 import '../screens/notifications/notifications_screen.dart';
@@ -176,6 +177,15 @@ class AppRouter {
         pageBuilder: (context, state) => _paperPage(
           state,
           PublicProfileScreen(userId: state.pathParameters['id'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: '/persona/:id',
+        pageBuilder: (context, state) => _paperPage(
+          state,
+          PersonaProfileScreen(
+            personaId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+          ),
         ),
       ),
       GoRoute(

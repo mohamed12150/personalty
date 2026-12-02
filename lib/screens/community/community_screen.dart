@@ -47,7 +47,21 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
   Future<void> _setFilter(FeedFilter filter) async {
     final myType = _myType;
-    if (filter != FeedFilter.all && myType == null) {
+    if (filter == FeedFilter.following) {
+      if (context.read<ProfileProvider>().profile == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('سجّل الدخول لتتابع من يشبهونك'),
+            action: SnackBarAction(
+              label: 'تسجيل الدخول',
+              textColor: AppColors.paper,
+              onPressed: () => context.push('/auth'),
+            ),
+          ),
+        );
+        return;
+      }
+    } else if (filter != FeedFilter.all && myType == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('اعمل الاختبار أولاً ليظهر لك محتوى نمطك'),
@@ -141,12 +155,20 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
               if (_showingPosts) ...[
                 // فلاتر الفيد
-                Row(
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
                   children: [
                     _FilterChip(
                       label: 'الكل',
                       isActive: postsProvider.filter == FeedFilter.all,
                       onTap: () => _setFilter(FeedFilter.all),
+                    ),
+                    const SizedBox(width: 8),
+                    _FilterChip(
+                      label: 'من أتابعهم',
+                      isActive: postsProvider.filter == FeedFilter.following,
+                      onTap: () => _setFilter(FeedFilter.following),
                     ),
                     const SizedBox(width: 8),
                     _FilterChip(
@@ -161,6 +183,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       onTap: () => _setFilter(FeedFilter.myGroup),
                     ),
                   ],
+                  ),
                 ),
                 const SizedBox(height: 14),
                 if (postsProvider.isLoading && postsProvider.posts.isEmpty)
@@ -180,8 +203,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 60),
                     child: Center(
                       child: Text(
-                        'لا خواطر هنا بعد — كن أول من يكتب ✍️',
-                        style: AppType.ui(size: 13, color: AppColors.inkSoft),
+                        postsProvider.filter == FeedFilter.following
+                            ? 'لم تتابع أحداً بعد.\nافتح صفحة أي كاتب واضغط «متابعة».'
+                            : 'لا خواطر هنا بعد — كن أول من يكتب ✍️',
+                        textAlign: TextAlign.center,
+                        style: AppType.ui(
+                            size: 13, height: 1.8, color: AppColors.inkSoft),
                       ),
                     ),
                   )

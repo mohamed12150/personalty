@@ -128,6 +128,9 @@ class _NotificationRow extends StatelessWidget {
         'comment' => Icons.mode_comment,
         'support' => Icons.eco,
         'reply' => Icons.smart_toy_outlined,
+        'follow' => Icons.person_add_alt_1,
+        'follow_post' => Icons.edit_note,
+        'streak' => Icons.local_fire_department,
         _ => Icons.article_outlined,
       };
 
@@ -136,6 +139,9 @@ class _NotificationRow extends StatelessWidget {
         'comment' => AppColors.blue,
         'support' => AppColors.green,
         'reply' => AppColors.violet,
+        'follow' => AppColors.blue,
+        'follow_post' => AppColors.orange,
+        'streak' => AppColors.orange,
         _ => AppColors.ink,
       };
 
